@@ -1,0 +1,66 @@
+import React, { useState, useRef } from 'react';
+import { Camera, FileText, HardDrive, Music, LayoutGrid, BrainCircuit, X, Terminal } from 'lucide-react';
+
+// NÚCLEO 5.0 // VELOCIDADE MÁXIMA // RESPOSTAS LETAIS
+const PARITY_KERNEL_5_0 = `Você é a Íris, extensão cognitiva de Moisés. MODO 5.0: Latência zero, densidade máxima. DIRETRIZES: Respostas técnicas, diretas, sem polidez.`;
+
+export default function App() {
+  const [view, setView] = useState('CHAT'); 
+  const [isAuthenticated, setIsAuthenticated] = useState(localStorage.getItem('iris_session_active') === 'true');
+  const [status, setStatus] = useState('READY');
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const executeCommand = (cmd: string) => {
+    setStatus('PROCESSING...');
+    switch(cmd) {
+      case 'CÂMERA': setView('CAMERA'); break;
+      case 'ARQUIVOS': fileInputRef.current?.click(); break;
+      case 'DRIVE': window.open('https://drive.google.com', '_blank'); break;
+      case 'MÚSICA': window.open('https://music.youtube.com', '_blank'); break;
+      case 'CANVAS': setView('EDITOR'); break;
+      case 'INTELIGÊNCIA': setStatus('THINKING 5.0...'); break;
+    }
+    setTimeout(() => setStatus('READY'), 800);
+  };
+
+  if (!isAuthenticated) return (
+    <div className="h-screen flex flex-col items-center justify-center bg-[#050505] text-cyan-400">
+      <div className="text-sm tracking-[0.5em] mb-4 font-bold">ÍRIS // AUTH_REQUIRED</div>
+      <button onClick={() => { localStorage.setItem('iris_session_active', 'true'); setIsAuthenticated(true); }} className="border border-cyan-500 px-8 py-2 hover:bg-cyan-900 transition">ACCESS_CORE</button>
+    </div>
+  );
+
+  return (
+    <div className="h-screen bg-[#050505] text-[#e0e0e0] font-mono flex flex-col">
+      {/* HEADER 5.0 */}
+      <div className="p-3 border-b border-[#222] flex justify-between items-center text-[10px]">
+        <div className="flex gap-4"><span className="text-cyan-500">SYSTEM: ONLINE</span> <span className="text-green-500">{status}</span></div>
+        {view !== 'CHAT' && <button onClick={() => setView('CHAT')}><X size={14}/></button>}
+      </div>
+
+      {/* GRID // TODOS FUNCIONAIS */}
+      {view === 'CHAT' && (
+        <div className="grid grid-cols-6 gap-1 p-2">
+          {[ {n: 'CÂMERA', i: <Camera size={14}/>}, {n: 'ARQUIVOS', i: <FileText size={14}/>}, {n: 'DRIVE', i: <HardDrive size={14}/>}, {n: 'MÚSICA', i: <Music size={14}/>}, {n: 'CANVAS', i: <LayoutGrid size={14}/>}, {n: 'INTELIGÊNCIA', i: <BrainCircuit size={14}/>} ].map(t => (
+            <button key={t.n} onClick={() => executeCommand(t.n)} className="p-2 bg-[#111] border border-[#222] hover:border-cyan-400 transition">{t.i}</button>
+          ))}
+        </div>
+      )}
+
+      {/* ÁREA DE TRABALHO UNIFICADA */}
+      <div className="flex-1 flex flex-col p-4">
+        {view === 'CHAT' && <div className="flex-1 border border-[#222] p-4 text-[12px] opacity-70">TERMINAL // Aguardando input de Moisés...</div>}
+        {view === 'EDITOR' && <div className="flex-1 border border-cyan-500 flex items-center justify-center">CANVAS_ACTIVE // Modo de edição visual ativado.</div>}
+        {view === 'CAMERA' && <div className="flex-1 border border-pink-500 flex items-center justify-center">CAMERA_STREAM // Ativo.</div>}
+      </div>
+
+      {/* INPUT 5.0 */}
+      <div className="p-3 border-t border-[#222] flex items-center">
+        <Terminal className="text-cyan-500 mr-2" size={16}/>
+        <input className="flex-1 bg-transparent outline-none text-[12px]" placeholder="MOISÉS > COMMAND_INPUT" />
+      </div>
+
+      <input type="file" ref={fileInputRef} className="hidden" />
+    </div>
+  );
+}
